@@ -1,9 +1,42 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title><%= htmlWebpackPlugin.options.title %></title>
+import type { PlayroomConfig } from '../../index.ts';
+
+export interface Page {
+  name: 'index' | 'frame' | 'preview';
+  filename: string;
+  entry: string;
+  title: string;
+}
+
+export const pages: Page[] = [
+  {
+    name: 'index',
+    filename: 'index.html',
+    entry: '#entries/index',
+    title: 'Playroom',
+  },
+  {
+    name: 'frame',
+    filename: 'frame.html',
+    entry: '#entries/frame',
+    title: 'Playroom Frame',
+  },
+  {
+    name: 'preview',
+    filename: 'preview/index.html',
+    entry: '#entries/preview',
+    title: 'Playroom Preview',
+  },
+];
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const fontStyles = `
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <style type="text/css">
       /* latin - regular */
@@ -58,7 +91,29 @@
           U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
           U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
       }
-    </style>
+    </style>`;
+
+const getTitle = (page: Page, config: Pick<PlayroomConfig, 'title'>) =>
+  page.name === 'index' && config.title
+    ? `${page.title} | ${config.title}`
+    : page.title;
+
+export const renderPage = (
+  page: Page,
+  config: Pick<PlayroomConfig, 'title' | 'baseUrl'>,
+) => `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>${escapeHtml(getTitle(page, config))}</title>${
+      page.name === 'frame' ? '' : fontStyles
+    }${
+      page.name === 'index'
+        ? `\n    <base href="${escapeHtml(config.baseUrl ?? '')}" />`
+        : ''
+    }
   </head>
   <body></body>
 </html>
+`;
