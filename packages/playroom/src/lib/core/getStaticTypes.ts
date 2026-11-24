@@ -5,7 +5,7 @@ import { findUp } from 'find-up';
 import { glob } from 'tinyglobby';
 import ts from 'typescript';
 
-import type { PlayroomConfig } from '../../index.ts';
+import type { PlayroomOptions } from './options.ts';
 
 const stringRegex = /^"(.*)"$/;
 const parsePropType = (propType: {
@@ -43,7 +43,7 @@ const mapValues = <T, R>(
 
 export default async (
   playroomConfig: Pick<
-    PlayroomConfig,
+    PlayroomOptions,
     'cwd' | 'typeScriptFiles' | 'reactDocgenTypescriptConfig'
   >,
 ) => {

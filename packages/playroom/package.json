@@ -11,8 +11,13 @@
   "types": "./dist/index.d.cts",
   "exports": {
     ".": {
+      "@playroom/dev": "./src/index.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
+    },
+    "./webpack": {
+      "@playroom/dev": "./src/webpack.ts",
+      "default": "./dist/webpack.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -140,6 +145,14 @@
   "publishConfig": {
     "bin": {
       "playroom": "./dist/cli.mjs"
+    },
+    "exports": {
+      ".": {
+        "import": "./dist/index.mjs",
+        "require": "./dist/index.cjs"
+      },
+      "./webpack": "./dist/webpack.mjs",
+      "./package.json": "./package.json"
     }
   }
 }

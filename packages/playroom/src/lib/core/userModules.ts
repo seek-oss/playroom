@@ -1,9 +1,8 @@
-import type { PlayroomConfig } from '../../index.ts';
-
+import type { PlayroomOptions } from './options.ts';
 import { resolvePlayroomModule } from './resolvePlayroomModule.ts';
 
 type UserModulesConfig = Pick<
-  PlayroomConfig,
+  PlayroomOptions,
   'components' | 'snippets' | 'themes' | 'frameComponent' | 'scope'
 >;
 

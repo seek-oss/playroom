@@ -438,6 +438,23 @@ export const loadThemedPlayroom = (
     options,
   );
 
+// Matches the plugin options in `fixtures/webpack/webpack.config.js`
+const webpackFixture = {
+  port: 9003,
+  storageKey: 'playroom-example-webpack',
+};
+
+export const loadWebpackPlayroom = (
+  initialCode?: string,
+  options?: LoadPlayroomOptions,
+) =>
+  _loadPlayroom(
+    `http://localhost:${webpackFixture.port}`,
+    webpackFixture.storageKey,
+    initialCode,
+    options,
+  );
+
 export const loadPlayroomWithAppearance = (
   appearance: 'light' | 'dark',
   initialCode?: string,

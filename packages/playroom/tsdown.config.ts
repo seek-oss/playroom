@@ -1,5 +1,12 @@
 import { vanillaExtractPlugin } from '@vanilla-extract/rollup-plugin';
-import { defineConfig } from 'tsdown';
+import { defineConfig, type UserConfig } from 'tsdown';
+
+// Shared by reference so tsdown merges the exports of every config
+const exports: UserConfig['exports'] = {
+  devExports: '@playroom/dev',
+  exclude: ['cli'],
+  bin: false,
+};
 
 export default defineConfig([
   {
@@ -8,7 +15,7 @@ export default defineConfig([
     dts: true,
     outDir: 'dist',
     fixedExtension: true,
-    exports: true,
+    exports,
     deps: {
       // Doesn't affect the bundle but suppresses a warning we don't care about
       neverBundle: ['__PLAYROOM_ALIAS__FRAME_COMPONENT__'],
@@ -50,11 +57,12 @@ export default defineConfig([
     },
   },
   {
-    entry: ['src/cli.ts'],
+    entry: ['src/cli.ts', 'src/webpack.ts'],
     format: ['esm'],
-    dts: false,
+    dts: true,
     outDir: 'dist',
     fixedExtension: true,
     platform: 'node',
+    exports,
   },
 ]);
