@@ -1,5 +1,39 @@
 # playroom
 
+## 1.5.0
+
+### Minor Changes
+
+- [#525](https://github.com/seek-oss/playroom/pull/525) [`a5abcee`](https://github.com/seek-oss/playroom/commit/a5abcee1b2c8c1b89f9dc774bc63fdf99bb93d95) Thanks [@askoufis](https://github.com/askoufis)! - Deprecate editor hints derived from runtime React `propTypes`
+
+  Hints derived from `propTypes` will be removed in the next major version, leaving static types (via TypeScript) as the only source of editor hints.
+  Playroom now logs a single warning in the editor console listing the components whose hints still come from `propTypes`.
+
+  **MIGRATION GUIDE:**
+
+  Migrate these components to TypeScript so Playroom can derive hints from their static prop types.
+  See the [TypeScript Support](https://github.com/seek-oss/playroom#typescript-support) section of the README for configuration options.
+
+### Patch Changes
+
+- [#515](https://github.com/seek-oss/playroom/pull/515) [`6d37ccf`](https://github.com/seek-oss/playroom/commit/6d37ccf20737888aef847d2d0334037279432091) Thanks [@askoufis](https://github.com/askoufis)! - Fix centering of copy link success icon
+
+- [#520](https://github.com/seek-oss/playroom/pull/520) [`fd65d0f`](https://github.com/seek-oss/playroom/commit/fd65d0f3bdb101808b9a43663679812be4c568a5) Thanks [@askoufis](https://github.com/askoufis)! - Update dependencies:
+
+  - `lucide-react`: `^0.541.0` to `^1.59.0`
+  - `react-error-boundary`: `^4.0.13` to `^6.1.6`
+
+- [#522](https://github.com/seek-oss/playroom/pull/522) [`5ffc276`](https://github.com/seek-oss/playroom/commit/5ffc2765a1960977e3cb26119d483b0b50a54d84) Thanks [@askoufis](https://github.com/askoufis)! - Stop applying Playroom's own global styles inside frames
+
+  Frames previously loaded Playroom's global theme variables, which were applied to `:root` alongside components styles.
+  Frames now only load the styles for the inspect overlay, which are scoped to the overlay itself.
+
+- [#523](https://github.com/seek-oss/playroom/pull/523) [`696d5b5`](https://github.com/seek-oss/playroom/commit/696d5b544875512fe16e4b7d4743c75e347e2b8b) Thanks [@askoufis](https://github.com/askoufis)! - Remove unused code and the `@zumer/snapdom` dependency
+
+- [#524](https://github.com/seek-oss/playroom/pull/524) [`c8981bf`](https://github.com/seek-oss/playroom/commit/c8981bf197c1d9c6e0d9c76262df2768cf2f8041) Thanks [@askoufis](https://github.com/askoufis)! - Only serialize browser-relevant config into the client bundle
+
+- [#521](https://github.com/seek-oss/playroom/pull/521) [`4bc3224`](https://github.com/seek-oss/playroom/commit/4bc32249e210d09c2fade5f9f756ae5ed64c5478) Thanks [@KSHITIZ6341](https://github.com/KSHITIZ6341)! - Keep editor hints available when a component module also exports values whose prop types cannot be inspected.
+
 ## 1.4.0
 
 ### Minor Changes
