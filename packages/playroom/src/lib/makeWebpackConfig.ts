@@ -1,6 +1,5 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import FriendlyErrorsWebpackPlugin from '@soda/friendly-errors-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
@@ -12,7 +11,10 @@ import { merge, mergeWithRules } from 'webpack-merge';
 import webpackDevConfig from '#webpack/devConfig';
 
 import { toClientConfig } from './clientConfig.ts';
-import getStaticTypes from './getStaticTypes.ts';
+import { pages, renderPage } from './core/pages.ts';
+import { resolvePlayroomModule } from './core/resolvePlayroomModule.ts';
+import { createStaticTypesService } from './core/staticTypesService.ts';
+import { resolveUserModulePaths } from './core/userModules.ts';
 import makeDefaultWebpackConfig from './makeDefaultWebpackConfig.ts';
 import { playroomPath } from './playroomPath.ts';
 import type { ResolvedPlayroomConfig } from './provideDefaultConfig.ts';
@@ -20,11 +22,7 @@ import type { ResolvedPlayroomConfig } from './provideDefaultConfig.ts';
 const require = createRequire(import.meta.url);
 const includePaths = [path.resolve(playroomPath, 'dist')];
 
-const resolvePlayroomModule = (specifier: string) =>
-  fileURLToPath(import.meta.resolve(specifier));
-
 const faviconPath = resolvePlayroomModule('#static/favicon.png');
-const templatePath = resolvePlayroomModule('#static/template.html');
 
 interface MakeWebpackConfigOptions {
   production?: boolean;
@@ -37,19 +35,18 @@ export default async (
   const relativeResolve = (requirePath: string) =>
     require.resolve(requirePath, { paths: [playroomConfig.cwd] });
 
-  const staticTypes = await getStaticTypes(playroomConfig);
+  const staticTypes = await createStaticTypesService(playroomConfig).get();
 
   const ourConfig: Configuration = {
     mode: options.production ? 'production' : 'development',
-    entry: {
-      index: [resolvePlayroomModule('#entries/index')],
-      frame: [resolvePlayroomModule('#entries/frame')],
-      preview: [resolvePlayroomModule('#entries/preview')],
-    },
+    entry: Object.fromEntries(
+      pages.map((page) => [page.name, [resolvePlayroomModule(page.entry)]]),
+    ),
     output: {
       filename: '[name].[contenthash].js',
       path: path.resolve(playroomConfig.cwd, playroomConfig.outputPath),
-      publicPath: playroomConfig.baseUrl,
+      // 'auto' resolves asset URLs from the script location, so they also work from `preview/`
+      publicPath: playroomConfig.baseUrl || 'auto',
     },
     resolve: {
       fallback: {
@@ -57,23 +54,7 @@ export default async (
         fs: false,
       },
       extensions: ['.mjs', '.tsx', '.ts', '.jsx', '.js', '.json'],
-      alias: {
-        __PLAYROOM_ALIAS__COMPONENTS__: relativeResolve(
-          playroomConfig.components,
-        ),
-        __PLAYROOM_ALIAS__SNIPPETS__: playroomConfig.snippets
-          ? relativeResolve(playroomConfig.snippets)
-          : resolvePlayroomModule('#defaultModules/snippets'),
-        __PLAYROOM_ALIAS__THEMES__: playroomConfig.themes
-          ? relativeResolve(playroomConfig.themes)
-          : resolvePlayroomModule('#defaultModules/themes'),
-        __PLAYROOM_ALIAS__FRAME_COMPONENT__: playroomConfig.frameComponent
-          ? relativeResolve(playroomConfig.frameComponent)
-          : resolvePlayroomModule('#defaultModules/FrameComponent'),
-        __PLAYROOM_ALIAS__USE_SCOPE__: playroomConfig.scope
-          ? relativeResolve(playroomConfig.scope)
-          : resolvePlayroomModule('#defaultModules/useScope'),
-      },
+      alias: resolveUserModulePaths(playroomConfig, relativeResolve),
     },
     module: {
       rules: [
@@ -131,32 +112,16 @@ export default async (
         ),
         __PLAYROOM_GLOBAL__STATIC_TYPES__: JSON.stringify(staticTypes),
       }),
-      new HtmlWebpackPlugin({
-        title: playroomConfig.title
-          ? `Playroom | ${playroomConfig.title}`
-          : 'Playroom',
-        chunksSortMode: 'none',
-        chunks: ['index'],
-        filename: 'index.html',
-        favicon: faviconPath,
-        base: playroomConfig.baseUrl,
-        template: templatePath,
-      }),
-      new HtmlWebpackPlugin({
-        title: 'Playroom Frame',
-        chunksSortMode: 'none',
-        chunks: ['frame'],
-        filename: 'frame.html',
-      }),
-      new HtmlWebpackPlugin({
-        title: 'Playroom Preview',
-        chunksSortMode: 'none',
-        chunks: ['preview'],
-        filename: 'preview/index.html',
-        favicon: faviconPath,
-        publicPath: '../',
-        template: templatePath,
-      }),
+      ...pages.map(
+        (page) =>
+          new HtmlWebpackPlugin({
+            chunksSortMode: 'none',
+            chunks: [page.name],
+            filename: page.filename,
+            templateContent: renderPage(page, playroomConfig),
+            ...(page.name !== 'frame' && { favicon: faviconPath }),
+          }),
+      ),
       new MiniCssExtractPlugin({ ignoreOrder: true }),
       ...(options.production ? [] : [new FriendlyErrorsWebpackPlugin()]),
     ],
