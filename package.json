@@ -48,7 +48,7 @@
   "author": "SEEK",
   "license": "MIT",
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.0.3",
     "@types/node": "^24.19.2",
     "@vitejs/plugin-react": "^6.1.1",
@@ -59,7 +59,7 @@
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.6",
     "start-server-and-test": "^3.0.13",
-    "surge": "^0.24.6",
+    "surge": "^0.58.1",
     "typescript": "^5.0.0 || ^6.0.0",
     "vitest": "^5.0.0"
   },
