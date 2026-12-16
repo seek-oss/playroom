@@ -1,5 +1,10 @@
 import { vanillaExtractPlugin } from '@vanilla-extract/rollup-plugin';
-import { defineConfig } from 'tsdown';
+import { defineConfig, type UserConfig } from 'tsdown';
+
+// Share one object between configs. tsdown merges `exports` for the same package only by reference, and errors on separate-but-equal objects
+const exports: UserConfig['exports'] = {
+  devExports: '@playroom/dev',
+};
 
 export default defineConfig([
   {
@@ -8,7 +13,7 @@ export default defineConfig([
     dts: true,
     outDir: 'dist',
     fixedExtension: true,
-    exports: true,
+    exports,
     deps: {
       // Doesn't affect the bundle but suppresses a warning we don't care about
       neverBundle: ['__PLAYROOM_ALIAS__FRAME_COMPONENT__'],
@@ -48,6 +53,15 @@ export default defineConfig([
       // Bundle the sprinkles runtime so consumers don't need
       onlyBundle: ['@vanilla-extract/sprinkles'],
     },
+  },
+  {
+    entry: ['src/webpack.ts'],
+    format: ['esm'],
+    dts: true,
+    outDir: 'dist',
+    fixedExtension: true,
+    platform: 'node',
+    exports,
   },
   {
     entry: ['src/cli.ts'],
