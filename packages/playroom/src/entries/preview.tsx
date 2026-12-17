@@ -1,20 +1,9 @@
-import faviconInvertedPath from '#static/favicon-inverted.png';
-import faviconPath from '#static/favicon.png';
-
 import Preview from '../components/Preview/Preview';
 import { renderElement } from '../render';
 import { UrlParams } from '../utils/params';
+import { setFavicon } from '../utils/setFavicon';
 
-const selectedElement = document.head.querySelector('link[rel="icon"]');
-const favicon = window.matchMedia('(prefers-color-scheme: dark)').matches
-  ? faviconInvertedPath
-  : faviconPath;
-
-const formattedFavicon = `../${favicon}`;
-
-if (selectedElement) {
-  selectedElement.setAttribute('href', formattedFavicon);
-}
+setFavicon();
 
 renderElement(
   <UrlParams decodeUrl>
