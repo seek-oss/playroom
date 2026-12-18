@@ -1,7 +1,7 @@
-import type { ResolvedPlayroomConfig } from './provideDefaultConfig.ts';
+import type { ResolvedPlayroomOptions } from './core/options.ts';
 
 export type ClientConfig = Pick<
-  ResolvedPlayroomConfig,
+  ResolvedPlayroomOptions,
   | 'title'
   | 'baseUrl'
   | 'paramType'
@@ -27,7 +27,7 @@ export const toClientConfig = ({
   defaultVisibleThemes,
   defaultVisibleWidths,
   defaultEditorPosition,
-}: ResolvedPlayroomConfig): ClientConfig => ({
+}: ResolvedPlayroomOptions): ClientConfig => ({
   title,
   baseUrl,
   paramType,

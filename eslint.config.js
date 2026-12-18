@@ -47,6 +47,19 @@ export default defineConfig([
       react: {
         version: '19',
       },
+      'import-x/resolver': {
+        typescript: {
+          conditionNames: [
+            '@playroom/dev',
+            'types',
+            'import',
+            'require',
+            'node',
+            'default',
+          ],
+        },
+        node: true,
+      },
     },
   },
   {
