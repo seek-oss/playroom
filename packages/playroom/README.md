@@ -192,13 +192,29 @@ For example:
 
 If your component library has multiple themes, you can customise Playroom to render every theme simultaneously via the `themes` configuration option.
 
-Similar to your `components` file, your `themes` file is expected to export a single object or a series of named exports. For example:
+The `themes` file can use named exports to register multiple themes. Each export name is displayed in the theme selector and used as the `themeName` frame prop, while the exported value is passed to the frame component as `theme`:
 
 ```js
-export { themeA } from './themeA';
-export { themeB } from './themeB';
-// etc...
+export const themeA = {
+  name: 'themeA',
+  // Add the values your component library needs here.
+};
+export const themeB = {
+  name: 'themeB',
+  // Add the values your component library needs here.
+};
 ```
+
+You can also default-export a single theme object:
+
+```js
+export default {
+  name: 'themeA',
+  // Add the values your component library needs here.
+};
+```
+
+A default export is registered as one theme named `default`. To register multiple themes with separate names, use named exports. The `name` property inside a theme object is passed through as part of `theme`; it does not replace the named export shown in the theme selector.
 
 ## Frame Settings
 
