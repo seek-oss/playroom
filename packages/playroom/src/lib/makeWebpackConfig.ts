@@ -4,6 +4,7 @@ import path from 'node:path';
 import FriendlyErrorsWebpackPlugin from '@soda/friendly-errors-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import TerserPlugin from 'terser-webpack-plugin';
 import webpack, { type Configuration } from 'webpack';
 import { merge, mergeWithRules } from 'webpack-merge';
 
@@ -98,6 +99,8 @@ export default async (
       ],
     },
     optimization: {
+      // webpack's built-in minifier (default since 5.114) can emit invalid JS
+      minimizer: [new TerserPlugin()],
       splitChunks: {
         chunks: 'all',
       },
