@@ -73,7 +73,7 @@ export const compressParams = ({
 };
 
 export const decompressParams = (param: string | null) => {
-  let parsed: CompressParamsOptions = {};
+  let parsed: Record<string, unknown> = {};
 
   if (param) {
     try {
@@ -81,7 +81,7 @@ export const decompressParams = (param: string | null) => {
       const value: unknown = decompressed ? JSON.parse(decompressed) : null;
 
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        parsed = value as CompressParamsOptions;
+        parsed = value as Record<string, unknown>;
       }
     } catch {
       // A truncated or hand-edited share link should open an empty
@@ -90,15 +90,30 @@ export const decompressParams = (param: string | null) => {
     }
   }
 
+  // A hand-edited link can also decode to valid JSON with fields of the
+  // wrong type (e.g. a numeric `code`), which would crash downstream
+  // consumers expecting strings/arrays. Drop fields that don't match the
+  // expected shape, keeping any valid siblings.
   const { code, title, widths, themes, theme, editorHidden } = parsed;
 
+  const validThemes = Array.isArray(themes)
+    ? themes.filter((value): value is string => typeof value === 'string')
+    : [];
+  const validWidths = Array.isArray(widths)
+    ? widths.filter(
+        (value): value is Widths[number] =>
+          value === 'Fit to window' ||
+          (typeof value === 'number' && Number.isFinite(value)),
+      )
+    : [];
+
   return {
-    ...(code ? { code } : {}),
-    ...(themes && themes.length > 0 ? { themes } : {}),
-    ...(widths && widths.length > 0 ? { widths } : {}),
-    ...(theme ? { theme } : {}),
-    ...(title ? { title } : {}),
-    ...(editorHidden ? { editorHidden } : {}),
+    ...(typeof code === 'string' && code ? { code } : {}),
+    ...(validThemes.length > 0 ? { themes: validThemes } : {}),
+    ...(validWidths.length > 0 ? { widths: validWidths } : {}),
+    ...(typeof theme === 'string' && theme ? { theme } : {}),
+    ...(typeof title === 'string' && title ? { title } : {}),
+    ...(editorHidden === true ? { editorHidden } : {}),
   };
 };
 
