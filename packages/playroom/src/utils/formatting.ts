@@ -1,3 +1,4 @@
+import { parse } from '@babel/parser';
 import * as babel from 'prettier/plugins/babel';
 import * as estree from 'prettier/plugins/estree';
 import * as postcss from 'prettier/plugins/postcss';
@@ -61,15 +62,84 @@ export const cursorOffsetToPosition = (
 
 const wrapJsx = (code: string) => `<>\n${code}\n</>`;
 
+interface SourceRange {
+  start: number;
+  end: number;
+}
+
+// Prettier preserves lines inside template literals, strings and block
+// comments verbatim, so the wrapping indent was never added to them.
+// Unindenting those lines would change string values, so collect their
+// ranges and leave them alone.
+const getVerbatimRanges = (code: string): SourceRange[] => {
+  try {
+    const ast = parse(code, { sourceType: 'script', plugins: ['jsx'] });
+    const ranges: SourceRange[] = (ast.comments || []).flatMap(
+      ({ start, end }) =>
+        typeof start === 'number' && typeof end === 'number'
+          ? [{ start, end }]
+          : [],
+    );
+
+    const visit = (node: unknown): void => {
+      if (!node || typeof node !== 'object') {
+        return;
+      }
+      if (Array.isArray(node)) {
+        node.forEach(visit);
+        return;
+      }
+      const { type, start, end } = node as {
+        type?: string;
+        start?: number;
+        end?: number;
+      };
+      if (
+        (type === 'TemplateElement' || type === 'StringLiteral') &&
+        typeof start === 'number' &&
+        typeof end === 'number'
+      ) {
+        ranges.push({ start, end });
+      }
+      Object.values(node).forEach(visit);
+    };
+    visit(ast.program);
+
+    return ranges;
+  } catch {
+    return [];
+  }
+};
+
 // Removes `<>\n`  and `\n</>` and unindents the two spaces due to the wrapping
 const unwrapJsx = (code: string) => {
-  if (code.startsWith('<>\n')) {
-    // Multi-line: remove indentation, then unwrap
-    return code.replace(/\n {2}/g, '\n').slice(3, -5);
+  if (!code.startsWith('<>\n')) {
+    // Single-line: just remove wrapper tags
+    return {
+      code: code.slice(2).replace(/<\/>;?\n?$/, ''),
+      unindentedLines: new Set<number>(),
+    };
   }
 
-  // Single-line: just remove wrapper tags
-  return code.slice(2).replace(/<\/>;?\n?$/, '');
+  // Multi-line: remove indentation, then unwrap
+  const verbatimRanges = getVerbatimRanges(code);
+  const unindentedLines = new Set<number>();
+  let offset = 0;
+  const lines = code.split('\n').map((line, index) => {
+    const lineStart = offset;
+    offset += line.length + 1;
+
+    const isVerbatim = verbatimRanges.some(
+      ({ start, end }) => start < lineStart && lineStart < end,
+    );
+    if (index > 0 && line.startsWith('  ') && !isVerbatim) {
+      unindentedLines.add(index);
+      return line.slice(2);
+    }
+    return line;
+  });
+
+  return { code: lines.join('\n').slice(3, -5), unindentedLines };
 };
 
 // Handles running prettier, ensuring multiple root level JSX values are valid
@@ -105,19 +175,27 @@ export const formatCode = async ({
     };
   }
 
-  const formattedCode = unwrapJsx(formatResult.formatted);
+  const { code: formattedCode, unindentedLines } = unwrapJsx(
+    formatResult.formatted,
+  );
   const position = cursorOffsetToPosition(
     formatResult.formatted,
     formatResult.cursorOffset,
   );
 
   const isMultiLine = formatResult.formatted.startsWith('<>\n');
+  // Only lines that were actually unindented shift the cursor. Lines inside
+  // template literals, strings and comments keep their original column.
+  const cursorLineWasUnindented =
+    !isMultiLine || unindentedLines.has(position.line);
 
   return {
     code: formattedCode,
     cursor: {
       line: position.line - (isMultiLine ? WRAPPED_LINE_OFFSET : 0),
-      ch: position.ch === 0 ? 0 : position.ch - WRAPPED_INDENT_OFFSET,
+      ch: cursorLineWasUnindented
+        ? Math.max(0, position.ch - WRAPPED_INDENT_OFFSET)
+        : position.ch,
     },
   };
 };
