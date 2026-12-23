@@ -73,16 +73,24 @@ export const compressParams = ({
 };
 
 export const decompressParams = (param: string | null) => {
-  const {
-    code,
-    title,
-    widths,
-    themes,
-    theme,
-    editorHidden,
-  }: CompressParamsOptions = param
-    ? JSON.parse(lzString.decompressFromEncodedURIComponent(param))
-    : {};
+  let parsed: CompressParamsOptions = {};
+
+  if (param) {
+    try {
+      const decompressed = lzString.decompressFromEncodedURIComponent(param);
+      const value: unknown = decompressed ? JSON.parse(decompressed) : null;
+
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        parsed = value as CompressParamsOptions;
+      }
+    } catch {
+      // A truncated or hand-edited share link should open an empty
+      // playroom instead of crashing the whole app.
+      parsed = {};
+    }
+  }
+
+  const { code, title, widths, themes, theme, editorHidden } = parsed;
 
   return {
     ...(code ? { code } : {}),
