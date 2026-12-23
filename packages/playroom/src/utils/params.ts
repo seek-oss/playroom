@@ -76,9 +76,6 @@ export const UrlParams = ({
     const rawCode = rawParams.get('code');
 
     if (decodeUrl && rawCode) {
-      // Reuse decompressParams so a malformed or truncated preview link
-      // opens an empty preview instead of throwing during render, matching
-      // how the main playroom handles share links.
       const result = decompressParams(rawCode);
 
       return {
