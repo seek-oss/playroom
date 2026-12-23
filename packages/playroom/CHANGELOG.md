@@ -1,5 +1,13 @@
 # playroom
 
+## 1.5.1
+
+### Patch Changes
+
+- [#538](https://github.com/seek-oss/playroom/pull/538) [`ddf7c41`](https://github.com/seek-oss/playroom/commit/ddf7c41b02d12b7a52d747b94d10a34d2c9b983f) Thanks [@baimocn](https://github.com/baimocn)! - Fix a malformed or truncated preview link crashing the preview page instead of opening an empty preview
+
+- [#536](https://github.com/seek-oss/playroom/pull/536) [`3077bb1`](https://github.com/seek-oss/playroom/commit/3077bb1f9996b0fa66ddc6fd9ca5105bfd9bcc28) Thanks [@baimocn](https://github.com/baimocn)! - Fix a malformed or truncated share link crashing the app instead of opening an empty playroom
+
 ## 1.5.0
 
 ### Minor Changes
