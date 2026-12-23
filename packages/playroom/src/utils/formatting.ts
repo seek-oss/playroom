@@ -160,8 +160,7 @@ const getVerbatimRanges = (code: string): SourceRange[] => {
       }
       if (type === 'JSXElement') {
         const openingElement = (node as AstNode).openingElement as
-          | AstNode
-          | undefined;
+          AstNode | undefined;
         const elementName = (openingElement?.name as AstNode | undefined)?.name;
         Object.values(node).forEach((child) =>
           visit(child, embedded || elementName === 'style'),
