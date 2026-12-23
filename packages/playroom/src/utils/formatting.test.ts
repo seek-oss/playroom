@@ -86,6 +86,32 @@ describe('formatting code', () => {
     });
   });
 
+  it('should not strip indentation inside template literals', async () => {
+    const code = '<div>{`a\n  b`}</div>';
+    const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });
+    expect(result.code).toBe('<div>{`a\n  b`}</div>\n');
+  });
+
+  it('should not strip indentation inside attribute strings', async () => {
+    const code = '<div title="a\n  b" />';
+    const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });
+    expect(result.code).toBe('<div\n  title="a\n  b"\n/>\n');
+  });
+
+  it('should reindent embedded css in a style block', async () => {
+    const code = '<style jsx>{`html { border: 1px solid red; }`}</style>';
+    const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });
+    expect(result.code).toBe(
+      '<style jsx>{`\n  html {\n    border: 1px solid red;\n  }\n`}</style>\n',
+    );
+  });
+
+  it('should not strip indentation inside block comments', async () => {
+    const code = '<div>{/*\n  comment\n*/}</div>';
+    const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });
+    expect(result.code).toBe('<div>\n  {/*\n  comment\n*/}\n</div>\n');
+  });
+
   it('should handle JSX comment and preserve cursor position', async () => {
     const code = `{/* test comment */}`;
     expect(await formatCode({ code, cursor: { line: 0, ch: 20 } })).toEqual({
