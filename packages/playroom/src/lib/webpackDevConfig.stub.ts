@@ -1,3 +1,3 @@
-import type { Configuration } from 'webpack';
+import type { Compiler } from 'webpack';
 
-export default {} satisfies Configuration;
+export default (_compiler: Compiler) => {};

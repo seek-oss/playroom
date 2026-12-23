@@ -1,6 +1,5 @@
-import type { PlayroomConfig } from '../../index.ts';
-
 import getStaticTypes from './getStaticTypes.ts';
+import type { PlayroomOptions } from './options.ts';
 
 export type StaticTypes = Record<string, Record<string, string[]>>;
 
@@ -12,7 +11,7 @@ export interface StaticTypesService {
 
 export const createStaticTypesService = (
   playroomConfig: Pick<
-    PlayroomConfig,
+    PlayroomOptions,
     'cwd' | 'typeScriptFiles' | 'reactDocgenTypescriptConfig'
   >,
 ): StaticTypesService => {

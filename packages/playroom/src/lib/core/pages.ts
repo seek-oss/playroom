@@ -1,4 +1,4 @@
-import type { PlayroomConfig } from '../../index.ts';
+import type { PlayroomOptions } from './options.ts';
 
 export interface Page {
   name: 'index' | 'frame' | 'preview';
@@ -93,14 +93,14 @@ const fontStyles = `
       }
     </style>`;
 
-const getTitle = (page: Page, config: Pick<PlayroomConfig, 'title'>) =>
+const getTitle = (page: Page, config: Pick<PlayroomOptions, 'title'>) =>
   page.name === 'index' && config.title
     ? `${page.title} | ${config.title}`
     : page.title;
 
 export const renderPage = (
   page: Page,
-  config: Pick<PlayroomConfig, 'title' | 'baseUrl'>,
+  config: Pick<PlayroomOptions, 'title' | 'baseUrl'>,
 ) => `<!doctype html>
 <html>
   <head>

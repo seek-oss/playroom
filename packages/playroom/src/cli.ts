@@ -48,6 +48,15 @@ const args = commandLineArgs([
   { name: 'help', type: Boolean },
 ]);
 
+console.warn(
+  [
+    'The `playroom` CLI is deprecated and will be removed in a future major version.',
+    'Use `PlayroomWebpackPlugin` from `playroom/webpack` instead.',
+    'See https://github.com/seek-oss/playroom#migrating-from-the-playroom-cli',
+    '',
+  ].join('\n'),
+);
+
 if (args.command === 'help' || args.help) {
   showUsage();
 }
