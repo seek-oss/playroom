@@ -91,6 +91,7 @@ export const UrlParams = ({
     return {
       themeName: rawThemeName || '',
       code: rawCode || '',
+      title: '',
     };
   });
 
