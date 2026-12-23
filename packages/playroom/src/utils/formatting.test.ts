@@ -98,6 +98,14 @@ describe('formatting code', () => {
     expect(result.code).toBe('<div\n  title="a\n  b"\n/>\n');
   });
 
+  it('should reindent embedded css in a style block', async () => {
+    const code = '<style jsx>{`html { border: 1px solid red; }`}</style>';
+    const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });
+    expect(result.code).toBe(
+      '<style jsx>{`\n  html {\n    border: 1px solid red;\n  }\n`}</style>\n',
+    );
+  });
+
   it('should not strip indentation inside block comments', async () => {
     const code = '<div>{/*\n  comment\n*/}</div>';
     const result = await formatCode({ code, cursor: { line: 0, ch: 0 } });

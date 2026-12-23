@@ -70,7 +70,43 @@ interface SourceRange {
 // Prettier preserves lines inside template literals, strings and block
 // comments verbatim, so the wrapping indent was never added to them.
 // Unindenting those lines would change string values, so collect their
-// ranges and leave them alone.
+// ranges and leave them alone. The exception is embedded languages
+// (styled-jsx, css/graphql/etc. tagged templates), where Prettier does
+// reindent the contents relative to the surrounding code, so those lines
+// must be unindented like any other line.
+const EMBEDDED_TEMPLATE_TAGS = new Set([
+  'css',
+  'styled',
+  'createGlobalStyle',
+  'keyframes',
+  'graphql',
+  'gql',
+  'html',
+  'md',
+  'markdown',
+]);
+
+interface AstNode {
+  type?: string;
+  start?: number;
+  end?: number;
+  [key: string]: unknown;
+}
+
+const getTagName = (tag: unknown): string | undefined => {
+  if (!tag || typeof tag !== 'object') {
+    return undefined;
+  }
+  const { type, name, object } = tag as AstNode & { name?: string };
+  if (type === 'Identifier') {
+    return name;
+  }
+  if (type === 'MemberExpression' || type === 'CallExpression') {
+    return getTagName(object ?? (tag as AstNode).callee);
+  }
+  return undefined;
+};
+
 const getVerbatimRanges = (code: string): SourceRange[] => {
   try {
     const ast = parse(code, { sourceType: 'script', plugins: ['jsx'] });
@@ -81,27 +117,59 @@ const getVerbatimRanges = (code: string): SourceRange[] => {
           : [],
     );
 
-    const visit = (node: unknown): void => {
+    const visit = (node: unknown, embedded = false): void => {
       if (!node || typeof node !== 'object') {
         return;
       }
       if (Array.isArray(node)) {
-        node.forEach(visit);
+        node.forEach((child) => visit(child, embedded));
         return;
       }
-      const { type, start, end } = node as {
-        type?: string;
-        start?: number;
-        end?: number;
-      };
+      const { type, start, end } = node as AstNode;
+
       if (
-        (type === 'TemplateElement' || type === 'StringLiteral') &&
+        type === 'TemplateElement' &&
+        !embedded &&
         typeof start === 'number' &&
         typeof end === 'number'
       ) {
         ranges.push({ start, end });
       }
-      Object.values(node).forEach(visit);
+      if (
+        type === 'StringLiteral' &&
+        typeof start === 'number' &&
+        typeof end === 'number'
+      ) {
+        ranges.push({ start, end });
+      }
+
+      // Embedded template contents are reindented by Prettier, but
+      // expressions interpolated into them are regular code again.
+      if (type === 'TemplateLiteral') {
+        const { quasis, expressions } = node as AstNode;
+        visit(quasis, embedded);
+        visit(expressions, false);
+        return;
+      }
+      if (type === 'TaggedTemplateExpression') {
+        const { tag, quasi } = node as AstNode;
+        const tagName = getTagName(tag);
+        visit(tag, false);
+        visit(quasi, Boolean(tagName && EMBEDDED_TEMPLATE_TAGS.has(tagName)));
+        return;
+      }
+      if (type === 'JSXElement') {
+        const openingElement = (node as AstNode).openingElement as
+          | AstNode
+          | undefined;
+        const elementName = (openingElement?.name as AstNode | undefined)?.name;
+        Object.values(node).forEach((child) =>
+          visit(child, embedded || elementName === 'style'),
+        );
+        return;
+      }
+
+      Object.values(node).forEach((child) => visit(child, embedded));
     };
     visit(ast.program);
 
