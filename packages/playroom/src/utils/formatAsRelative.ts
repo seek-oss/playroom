@@ -31,5 +31,7 @@ export const formatAsRelative = (date: Date) => {
   );
   const divisor = unitIndex ? unitsInSec[unitIndex - 1] : 1;
 
-  return rtf.format(Math.floor(secondsDiff / divisor), unitStrings[unitIndex]);
+  // Truncate towards zero so past dates are not rounded up to the next
+  // unit (e.g. 59 minutes ago must not display as "60m ago").
+  return rtf.format(Math.trunc(secondsDiff / divisor), unitStrings[unitIndex]);
 };
