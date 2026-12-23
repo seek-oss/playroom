@@ -1,6 +1,4 @@
 import { createBrowserHistory } from 'history';
-// Use a default import for better compatibility with ESM consumers
-import lzString from 'lz-string';
 import { useState, useEffect, type ReactNode } from 'react';
 
 import playroomConfig from '../config';
@@ -78,20 +76,19 @@ export const UrlParams = ({
     const rawCode = rawParams.get('code');
 
     if (decodeUrl && rawCode) {
-      const result = JSON.parse(
-        lzString.decompressFromEncodedURIComponent(String(rawCode)) ?? '',
-      );
+      const result = decompressParams(rawCode);
 
       return {
-        code: compileJsx(result.code),
-        themeName: result.theme,
-        title: result.title,
+        code: compileJsx(result.code ?? ''),
+        themeName: result.theme ?? '',
+        title: result.title ?? '',
       };
     }
 
     return {
       themeName: rawThemeName || '',
       code: rawCode || '',
+      title: '',
     };
   });
 
